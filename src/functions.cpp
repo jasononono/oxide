@@ -155,6 +155,19 @@ namespace oxide {
     #define TEMPLATE(dtype) template TensorView<dtype> make_view(Backend& backend, const std::vector<uint>& shape, const std::vector<dtype>& data);
     #include "specialize/all.h"
 
+    template <typename dtype>
+    TensorView<dtype>& set_view(Dispatcher& dispatcher, TensorView<dtype>& a, const TensorView<dtype>& b) {
+        uint ndim = a.get_ndim();
+        std::vector<iint> b_strides(ndim);
+        uint size = a.get_size();
+        ubroadcast<dtype>(dispatcher, a, b, b_strides);
+        
+        dispatcher.unary_operation(with_type<dtype>("memcpy"), size, a.get_base()->get_buffer(), b.get_base()->get_buffer(), ndim, a.get_strides(), a.get_offset(), b_strides, b.get_offset());
+        return a;
+    }
+    #define TEMPLATE(dtype) template TensorView<dtype>& set_view(Dispatcher& dispatcher, TensorView<dtype>& a, const TensorView<dtype>& b);
+    #include "specialize/all.h"
+
 
     TensorView<float32> rand(Dispatcher& dispatcher, const std::vector<uint>& shape) {
         uint size = parse_shape(*dispatcher.get_backend(), shape);
@@ -203,27 +216,61 @@ namespace oxide {
 
 
     template <typename dtype>
-    TensorView<dtype> reshape(const TensorView<dtype>& view, const std::vector<uint>& shape) {
+    TensorView<dtype> constview(Backend& backend, dtype value) {
+        TensorData<dtype>* out = new TensorData<dtype>(backend, 1, value);
+        return TensorView<dtype>(backend, {}, out);
+    }
+    #define TEMPLATE(dtype) template TensorView<dtype> constview(Backend& backend, dtype value);
+    #include "specialize/all.h"
+
+
+    template <typename dtype>
+    TensorView<dtype> reshape(Dispatcher& dispatcher, const TensorView<dtype>& view, const std::vector<uint>& shape, iint copy) {
+        if ((copy & AVOID) && (copy & FORCED)) {
+            view.get_backend()->log("AVOID and FORCED flags cannot be used together");
+            view.get_backend()->abort();
+        }
+        if (dispatcher.get_backend() != view.get_backend()) {
+            dispatcher.get_backend()->log("backend mismatch");
+            dispatcher.get_backend()->abort();
+        }
+
         uint size = parse_shape(*view.get_backend(), shape);
         if (size != parse_shape(*view.get_backend(), view.get_shape())) {
             view.get_backend()->log("reshaped total size must be the same");
             view.get_backend()->abort();
         }
 
-        return TensorView<dtype>(*view.get_backend(), shape, view.get_base());
+        if ((copy & FORCED) || !(view.contiguous() || (copy & AVOID))) {
+            // create new TensorData and copy values
+            TensorData<dtype>* data = new TensorData<dtype>(*view.get_backend(), size, dtype());
+            TensorView<dtype> out(*view.get_backend(), view.get_shape(), data);
+
+            set_view(dispatcher, out, view);
+            return reshape(dispatcher, out, shape, AVOID);
+
+        } else if (!view.contiguous() && (copy & AVOID)) {
+            view.get_backend()->log("cannot reshape a non-contiguous view without copying (AVOID flag specified)");
+            view.get_backend()->abort();
+        }
+        return TensorView<dtype>(*view.get_backend(), shape, view.get_base(), view.get_offset());
     }
-    #define TEMPLATE(dtype) template TensorView<dtype> reshape(const TensorView<dtype>& view, const std::vector<uint>& shape);
+    #define TEMPLATE(dtype) template TensorView<dtype> reshape(Dispatcher& dispatcher, const TensorView<dtype>& view, const std::vector<uint>& shape, iint copy);
     #include "specialize/all.h"
 
     template <typename dtype>
-    TensorView<dtype> ravel(const TensorView<dtype>& view) {
-        return TensorView<dtype>(*view.get_backend(), {view.get_size()}, view.get_base());
+    TensorView<dtype> ravel(Dispatcher& dispatcher, const TensorView<dtype>& view, iint copy) {
+        return reshape(dispatcher, view, {view.get_size()}, copy);
     }
-    #define TEMPLATE(dtype) template TensorView<dtype> ravel(const TensorView<dtype>& view);
+    #define TEMPLATE(dtype) template TensorView<dtype> ravel(Dispatcher& dispatcher, const TensorView<dtype>& view, iint copy);
     #include "specialize/all.h"
 
     template <typename dtype>
     TensorView<dtype>& flatten(TensorView<dtype>& view) {
+        if (!view.contiguous()) {
+            view.get_backend()->log("cannot flatten non-contiguous view");
+            view.get_backend()->abort();
+        }
         view.set_shape({view.get_size()});
         return view;
     }
@@ -260,14 +307,6 @@ namespace oxide {
     }
     #define TEMPLATE(dtype) template TensorView<dtype> transpose(const TensorView<dtype>& view, const std::vector<uint>& order);
     #include "specialize/all.h"
-
-
-    // try using gpu for as_type???
-
-    // template <typename dtype_old, typename dtype_new>
-    // TensorView<dtype_new> as_type(const TensorView<dtype_old>& view) {
-    //     return view;
-    // }
 
 
 }

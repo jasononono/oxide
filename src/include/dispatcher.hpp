@@ -31,7 +31,7 @@ namespace oxide {
             
             void rand(uint size, MTL::Buffer* buf, uint seed); // random float32 in [0, 1)
             template <typename dtype>
-            void random(const std::string& function, uint size, MTL::Buffer* buf, uint seed, dtype a, dtype b); // random numeric in [a, b]       
+            void random(const std::string& function, uint size, MTL::Buffer* buf, uint seed, dtype a, dtype b); // random numeric in [a, b]
     };
 
 

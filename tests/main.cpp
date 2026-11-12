@@ -5,15 +5,14 @@ namespace ox = oxide;
 
 
 void run(ox::Backend& backend, ox::Dispatcher& dispatcher) {
-    ox::TensorView<ox::float32> a = ox::random<ox::float32>(dispatcher, {2, 4}, 1, 2);
-    ox::TensorView<ox::float32> b = ox::rand(dispatcher, {4});
-
+    auto a = ox::rand(dispatcher, {2, 2, 2});
     std::cout << a.get_string() << std::endl;
+
+    auto b = ox::transpose(a, {2, 1, 0});
     std::cout << b.get_string() << std::endl;
 
-    ox::sub<ox::float32>(dispatcher, a, b);
-
-    std::cout << a.get_string() << std::endl;
+    auto c = ox::reshape<ox::float32>(dispatcher, b, {8}, ox::AVOID);
+    std::cout << c.get_string() << std::endl;
 }
 
 

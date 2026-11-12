@@ -1,7 +1,7 @@
 """
-ARITHMETIC.PY
+VIEWDATA.PY
 
-tensor initialization, creation, and randomize functions
+tensor initialization, copying, and randomize functions
 """
 
 
@@ -10,6 +10,11 @@ from . import system
 from . import util
 from .tensorclass import *
 
+
+# copy the contents of a view to another using the gpu
+def set_view(view, value):
+    dtype, (view, value) = util.check_tensors(view, value, cast_consts = True)
+    system.run(with_type(dtype, "set_view"), system.dispatcher, view.ctensor, value.ctensor)    
 
 # generate float32 tensor randomly filled with elements from range [0, 1)
 def rand(shape):
@@ -27,7 +32,7 @@ def random(shape, a = 0, b = 1, dtype = float32):
 # generate tensor filled with value
 def filled(shape, value, dtype = float32):
     shape = util.check_shape(shape)
-    util.check_dtype(dtype, oxide_t)
+    util.check_dtype(dtype)
     util.check_args(dtype, value)
 
     return Tensor(system.run(with_type(dtype, "filled"), system.backend, shape, value))
@@ -46,8 +51,9 @@ def ones(shape, dtype = float32):
 
     return Tensor(system.run(with_type(dtype, "ones"), system.backend, shape))
 
+# convert value into 0d tensor
+def constview(value, dtype = float32):
+    util.check_dtype(dtype)
+    util.check_args(dtype, value)
+    return Tensor(system.run(with_type(dtype, "constview"), system.backend, value))
 
-# move this to viewmanip.py when implemented
-
-    # def transpose(view, order):
-    #     return Tensor(system.run(core.transpose, view.ctensor, order))

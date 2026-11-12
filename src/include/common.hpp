@@ -43,5 +43,11 @@ namespace oxide {
     std::string with_type(const std::string& name); // returns name_dtype
     std::string ansi(iint code, const std::string& str);
 
+    // option flags (some are only present in this file for the cpp interface)
+    // keep as separate bits
+    // might replace with enums in the future
+    const iint AVOID = 0b01;
+    const iint FORCED = 0b10;
+
 
 }

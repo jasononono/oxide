@@ -83,7 +83,6 @@ kernel void name( \
     a[id + a_offset] op b[b_idx]; \
 }
 
-
 // NOT THE FINAL PRNG IMPLEMENTATION.
 // xorshift is being used as a placeholder function here
 uint xorshift(uint seed, uint id) {
@@ -166,6 +165,9 @@ SPECIALIZE_ALL
 #define TEMPLATE(dtype) unary_op(dtype, umul_##dtype, *=)
 SPECIALIZE_ALL
 #define TEMPLATE(dtype) unary_op(dtype, udiv_##dtype, /=)
+SPECIALIZE_ALL
+
+#define TEMPLATE(dtype) unary_op(dtype, memcpy_##dtype, =)
 SPECIALIZE_ALL
 
 #define TEMPLATE(dtype) random_int(dtype, random_##dtype)
