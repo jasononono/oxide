@@ -1,6 +1,4 @@
-import sys, os
-sys.path.append(os.getcwd())
-from python import oxide as ox
+import oxide as ox
 
 
 # initialize tensor A as a 3x4 matrix of random 32 bit floats in the range [2, 8]
