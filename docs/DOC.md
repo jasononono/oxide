@@ -2,7 +2,14 @@
 
 This is a documentation of Oxide's interface, features, and example usage.
 
-(Table of contents here)
+[Setup](#setup) \
+[Creating a Tensor](#creating-a-tensor) \
+[Tensor Indexing](#tensor-indexing) \
+[Tensor Class Attributes & Methods](#tensor-class-attributes--methods) \
+[Tensor Arithmetic](#tensor-arithmetic) \
+[Tensor Modifications](#tensor-modifications) \
+[Tensor Shape Manipulations](#tensor-shape-manipulations) \
+[Miscellaneous Functions](#miscellaneous-functions)
 
 # Setup
 
@@ -97,8 +104,18 @@ Generate a tensor filled with 1s.
 A = oxide.ones([3, 4], oxide.float32)
 ```
 
+### constview(value, dtype = float32)
+Convert a constant value (e.g. int, float) into a 0d tensor
+- **value**: the primitive value
+- **dtype** data type of the resulting tensor
+```py
+A = oxide.constview(12.4, oxide.float32)
+```
+
 # Tensor Indexing
 Elements are retrieved from a tensor with a list of *indices*, where each corresponds to a dimension of the tensor.
+
+You can also index a subtensor, which returns a new Tensor object.
 
 Oxide tensors are **zero-indexed**. Negative indices will be treated as if **counting from the right**.
 
@@ -106,14 +123,16 @@ Oxide tensors are **zero-indexed**. Negative indices will be treated as if **cou
 A = oxide.rand([5, 6, 4])
 
 A[3, 2, 3] = 55.12
-print(A[3, 2, -1])
+print(A[3, 2, -1]) # returns a 0d tensor
+print(A[3][2][-1]) # similar to above
+print(a[3][2][-1].value())
+
+print(A[3, 2]) # returns a subtensor
 
 print(A[10, -20, 30]) # Error! Index out of range
-print(A[3, 2]) # Error! Not enough dimensions
-print(A[3][2][3]) # Error! Not formatted correctly
 ```
 
-# Tensor Class Attributes
+# Tensor Class Attributes & Methods
 The *Tensor* class has many attributes that the user can query.
 
 ### Tensor.ndim
@@ -134,13 +153,19 @@ Strides of view, used to calculate position in the underlying data buffer
 ### Tensor.dtype
 Data type of the tensor's elements
 
+### Tensor.contiguous
+Whether the tensor's elements are stored in order in its memory chunk
+
+### Tensor.value()
+Gets the base value of a 0d (constant) tensor
+
 # Tensor Arithmetic
 
 ### add(a, b)
 Element-wise addition.
 ```py
 out = oxide.add(a, b)
-out = a + b
+out = a + b # alternative syntax
 ```
 Similarly, subtraction (sub), multiplication (mul), and division (div) all work the same.
 
@@ -148,9 +173,63 @@ Similarly, subtraction (sub), multiplication (mul), and division (div) all work 
 Element-wise in-place addition. The result will be stored in the first tensor.
 ```py
 oxide.uadd(a, b)
-a += b
+a += b # alternative syntax
 ```
 Similarly, subtraction (usub), multiplication (umul), and division (udiv) all work the same.
+
+# Tensor Modifications
+
+### set_view(view, value)
+Copy the contents of a view to another using the gpu
+- **view**: the recipient tensor
+- **value**: the source tensor
+```py
+A = oxide.zeros([7, 4], oxide.float32)
+B = oxide.rand([7, 4])
+
+oxide.set_view(A, B)
+A[[]] = B # alternative syntax
+```
+
+# Tensor Shape Manipulations
+
+### reshape(view, shape, copy = 0)
+Returns a tensor with a modified shape that views the original chunk of data (when possible). If the input tensor is not contiguous, then the data will be copied into a new memory.
+- **view**: the source tensor
+- **shape**: the new desired shape
+- **copy**: an optional parameter that can be set to be one of these flags:
+    - **AVOID**: avoid duplicating data, throws an error if reshaping is not possible without copying
+    - **FORCED**: always duplicate data
+```py
+A = oxide.ones([2, 6], oxide.int32)
+B = oxide.reshape(A, [4, 3], oxide.AVOID)
+```
+
+### ravel(view, copy = 0)
+Returns a flattened 1d version of the tensor.
+- **view**: the source tensor
+- **copy**: an optional parameter; see the reshape function above for details
+```py
+A = oxide.ones([2, 6], oxide.int32)
+B = oxide.ravel(A, oxide.AVOID)
+``` 
+
+### flatten(view)
+Flattens the tensor into a 1d view in-place. If the input tensor is not contiguous, then the function will throw an error.
+- **view**: the source tensor
+```py
+A = oxide.ones([2, 6], oxide.int32)
+oxide.flatten(A)
+```
+
+### transpose(view, order)
+Reorder the axes of the tensor based on the provided order. The ith axis of the output tensor will be the order[i]th axis of the original tensor.
+- **view**: the source tensor
+- **order**: the desired axes order
+```py
+A = oxide.ones([3, 4, 5], oxide.int32)
+B = oxide.transpose(A, [1, 2, 0])
+``` 
 
 # Miscellaneous Functions
 

@@ -4,6 +4,9 @@ sys.path.append(os.getcwd())
 from python import oxide as ox
 
 
-a = ox.rand([3, 5])
+A = ox.zeros([7, 4], ox.float32)
+B = ox.rand([7, 4])
 
-print((a[0][2] + 123).value())
+A[:] = B # alternative syntax
+
+print(A)
