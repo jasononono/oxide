@@ -97,6 +97,9 @@ class Tensor:
         system.arithmetic_module.udiv(self, other)
         return self
 
+    def __matmul__(self, other):
+        return system.arithmetic_module.matmul2d(self, other)
+
     def value(self):
         return self.ctensor.value()
 
@@ -125,7 +128,7 @@ def topy(tensor):
 
     # dfs traversal, similar implementation to get_string() function in tensor.cpp
     while len(indices) > 0:
-        arr_tree[-1][indices[-1]] = pycast(tensor.dtype, tensor[indices])
+        arr_tree[-1][indices[-1]] = pycast(tensor.dtype, tensor[indices].value())
 
         while len(indices) > 0 and indices[-1] == tensor.shape[len(indices) - 1] - 1:
             indices.pop(-1)

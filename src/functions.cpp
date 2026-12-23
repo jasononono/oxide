@@ -92,8 +92,78 @@ namespace oxide {
             }
         }
     }
-    #define TEMPLATE(dtype) void ubroadcast(Dispatcher& dispatcher, const TensorView<dtype>& a, const TensorView<dtype>& b, std::vector<iint>& b_strides);
+    #define TEMPLATE(dtype) template void ubroadcast(Dispatcher& dispatcher, const TensorView<dtype>& a, const TensorView<dtype>& b, std::vector<iint>& b_strides);
     #include "specialize/all.h"
+
+    template <typename dtype>
+    uint mmbroadcast(Dispatcher& dispatcher, const TensorView<dtype>& a, const TensorView<dtype>& b, const uint ndim, std::vector<uint>& out_shape, std::vector<iint>& a_strides, std::vector<iint>& b_strides) {
+        if (a.get_backend() != b.get_backend() || a.get_backend() != dispatcher.get_backend()) {
+            dispatcher.get_backend()->log("backend mismatch");
+            dispatcher.get_backend()->abort();
+        }
+        a.check_base(); b.check_base();
+
+        uint size = 1;
+        uint idx, a_idx, b_idx;
+
+        // check matmul properties
+        if (std::min(a.get_ndim(), b.get_ndim()) < 2) {
+            dispatcher.get_backend()->log("not enough axes to perform matmul");
+            dispatcher.get_backend()->abort();
+        }
+        
+        idx = ndim - 1;
+        a_idx = a.get_ndim() - 1;
+        b_idx = b.get_ndim() - 1;
+        if (a.get_shape()[a_idx] != b.get_shape()[b_idx-1]) {
+            dispatcher.get_backend()->log("axes cannot be multiplied ([a, b] @ [b, c] = [a, c])");
+            dispatcher.get_backend()->abort();
+        }
+        out_shape[idx-1] = a.get_shape()[a_idx-1];
+        out_shape[idx] = b.get_shape()[b_idx];
+        a_strides[idx] = a.get_strides()[a_idx];
+        a_strides[idx-1] = a.get_strides()[a_idx-1];
+        b_strides[idx] = b.get_strides()[b_idx];
+        b_strides[idx-1] = b.get_strides()[b_idx-1];
+        size *= out_shape[idx-1] * out_shape[idx];
+
+        for (uint i = 2; i < ndim; i++) {
+            idx = ndim - i - 1; // axis index of out
+            a_idx = a.get_ndim() - i - 1; // axis index of a
+            b_idx = b.get_ndim() - i - 1; // axis index of b
+
+            if (i >= a.get_ndim()) {
+                out_shape[idx] = b.get_shape()[b_idx];
+                a_strides[idx] = 0;
+                b_strides[idx] = b.get_strides()[b_idx];
+            } else if (i >= b.get_ndim()) {
+                out_shape[idx] = a.get_shape()[a_idx];
+                a_strides[idx] = a.get_strides()[a_idx];
+                b_strides[idx] = 0;
+            } else if (a.get_shape()[a_idx] == 1) {
+                out_shape[idx] = b.get_shape()[b_idx];
+                a_strides[idx] = 0;
+                b_strides[idx] = b.get_strides()[b_idx];
+            } else if (b.get_shape()[b_idx] == 1) {
+                out_shape[idx] = a.get_shape()[a_idx];
+                a_strides[idx] = a.get_strides()[a_idx];
+                b_strides[idx] = 0;
+            } else if (a.get_shape()[a_idx] == b.get_shape()[b_idx]) {
+                out_shape[idx] = a.get_shape()[a_idx];
+                a_strides[idx] = a.get_strides()[a_idx];
+                b_strides[idx] = b.get_strides()[b_idx];
+            } else {
+                dispatcher.get_backend()->log("tensors cannot be broadcasted");
+                dispatcher.get_backend()->abort();
+            }
+
+            size *= out_shape[idx];
+        }
+
+        return size;
+    }
+    #define TEMPLATE(dtype) template uint mmbroadcast(Dispatcher& dispatcher, const TensorView<dtype>& a, const TensorView<dtype>& b, const uint ndim, std::vector<uint>& out_shape, std::vector<iint>& a_strides, std::vector<iint>& b_strides);
+    #include "specialize/numeric.h"
 
 
     #define SPEC2D // specialize for all of +-*/, and all of dtype
@@ -138,6 +208,22 @@ namespace oxide {
 
     #undef TEMPLATE
     #undef SPEC2D
+
+    template <typename dtype>
+    TensorView<dtype> matmul2d(Dispatcher& dispatcher, const TensorView<dtype>& a, const TensorView<dtype>& b) {
+        uint ndim = std::max(a.get_ndim(), b.get_ndim());
+        std::vector<uint> out_shape(ndim);
+        std::vector<iint> a_strides(ndim), b_strides(ndim);
+        uint size = mmbroadcast<dtype>(dispatcher, a, b, ndim, out_shape, a_strides, b_strides);
+
+        TensorData<dtype>* out = new TensorData<dtype>(*dispatcher.get_backend(), size, 0);
+        TensorView<dtype> view(*dispatcher.get_backend(), out_shape, out);
+
+        dispatcher.matmul2d(with_type<dtype>("matmul2d"), view.get_size(), a.get_base()->get_buffer(), b.get_base()->get_buffer(), out->get_buffer(), ndim, a_strides, a.get_offset(), b_strides, b.get_offset(), view.get_strides(), a.get_shape().back());
+        return view;
+    }
+    #define TEMPLATE(dtype) template TensorView<dtype> matmul2d(Dispatcher& dispatcher, const TensorView<dtype>& a, const TensorView<dtype>& b);
+    #include "specialize/numeric.h"
 
 
     template <typename dtype>

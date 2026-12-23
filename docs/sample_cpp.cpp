@@ -14,8 +14,11 @@ void run(ox::Backend& backend, ox::Dispatcher& dispatcher) {
 
     // display tensor A formatted nicely
     std::cout << A.get_string() << std::endl;
-    // retrieve an element of tensor A using a vector of indices
-    std::cout << A[{2, 0}] << std::endl;
+    // retrieve a subtensor of tensor A
+    std::cout << A[{2}].get_string() << std::endl;
+    // retrieve an element (constant tensor) of tensor A using a vector of indices
+    std::cout << A[{2, 0}].value() << std::endl << std::endl;
+
     // you can also access more information about the view, a few examples are given below:
     std::cout << A.get_ndim() << " " << A.get_size() << std::endl; // # of dimensions, total # of elements
     for (int i : A.get_shape()) {std::cout << i << " ";} // shape of tensor A
@@ -27,8 +30,17 @@ void run(ox::Backend& backend, ox::Dispatcher& dispatcher) {
 
     // multiply element-wise in place (a *= b)
     ox::umul<ox::float32>(dispatcher, A, B);
-    std::cout << A.get_string() << std::endl;
+    std::cout << A.get_string() << std::endl << std::endl;
 
+    // transposing tensor axes
+    auto C = ox::transpose(B, {1, 0});
+    std::cout << C.get_string() << std::endl;
+    // reshaping tensor dimensions
+    std::cout << ox::reshape(dispatcher, C, {2, 6}).get_string() << std::endl << std::endl;
+
+    // perform matrix multiplication
+    auto D = ox::matmul2d(dispatcher, A, C);
+    std::cout << D.get_string() << std::endl;
 }
 
 

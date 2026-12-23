@@ -34,6 +34,13 @@ namespace oxide {
     template <typename dtype>
     void ubroadcast(Dispatcher& dispatcher, const TensorView<dtype>& a, const TensorView<dtype>& b, std::vector<iint>& b_strides);
 
+    // broadcasting the smaller array to the bigger one (used for matmul):
+    // 1. the arrays are aligned to the right
+    // 2. the last two axes must satisfy matmul properties (i.e. [..., a, b] @ [..., b, c] -> [..., a, c])
+    // 3. the remaining axes are broadcasted normally
+    template <typename dtype>
+    uint mmbroadcast(Dispatcher& dispatcher, const TensorView<dtype>& a, const TensorView<dtype>& b, const uint ndim, std::vector<uint>& out_shape, std::vector<iint>& a_strides, std::vector<iint>& b_strides);
+
 
     // initialize operations for every arithmetic function (+-*/) and for every numeric dtype
 
@@ -56,6 +63,9 @@ namespace oxide {
     #undef TEMPLATE2D
 
     #undef TEMPLATE
+
+    template <typename dtype>
+    TensorView<dtype> matmul2d(Dispatcher& dispatcher, const TensorView<dtype>& a, const TensorView<dtype>& b); // 2d matrix multiplication
 
 
     template <typename dtype>

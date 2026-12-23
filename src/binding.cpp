@@ -54,6 +54,9 @@ NB_MODULE(core, m) {
         #undef TEMPLATE2D
         #undef SPEC2D
 
+        #define TEMPLATE(dtype) m.def("matmul2d_" #dtype, &oxide::matmul2d<oxide::dtype>, nb::arg("dispatcher"), nb::arg("a"), nb::arg("b"));
+        #include "specialize/numeric.h"
+
         #define TEMPLATE(dtype) m.def("make_view_" #dtype, &oxide::make_view<oxide::dtype>, nb::arg("backend"), nb::arg("shape"), nb::arg("data"));
         #include "specialize/all.h"
         #define TEMPLATE(dtype) m.def("set_view_" #dtype, &oxide::set_view<oxide::dtype>, nb::arg("dispatcher"), nb::arg("a"), nb::arg("b"));

@@ -47,3 +47,10 @@ def umul(a, b):
 def udiv(a, b):
     dtype, (a, b) = util.check_tensors(a, b, cast_consts = True)
     return Tensor(system.run(with_type(dtype, "udiv"), system.dispatcher, a.ctensor, b.ctensor))
+
+
+# matrix multiplication
+
+def matmul2d(a, b):
+    dtype, (a, b) = util.check_tensors(a, b, cast_consts = True)
+    return Tensor(system.run(with_type(dtype, "matmul2d"), system.dispatcher, a.ctensor, b.ctensor))

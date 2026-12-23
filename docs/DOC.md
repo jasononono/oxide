@@ -177,6 +177,13 @@ a += b # alternative syntax
 ```
 Similarly, subtraction (usub), multiplication (umul), and division (udiv) all work the same.
 
+### matmul2d(a, b)
+Performs 2-dimensional matrix multiplication on the two tensors, i.e. [..., a, b] @ [..., b, c] = [..., a, c].
+```py
+out = oxide.matmul2d(a, b)
+out = a @ b # alternative syntax
+```
+
 # Tensor Modifications
 
 ### set_view(view, value)

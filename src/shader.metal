@@ -83,6 +83,52 @@ kernel void name( \
     a[id + a_offset] op b[b_idx]; \
 }
 
+#define matmul2d(dtype, name) \
+kernel void name( \
+    const device dtype* a [[buffer(0)]], \
+    const device dtype* b [[buffer(1)]], \
+    device dtype* out [[buffer(2)]], \
+    constant uint& ndim [[buffer(3)]], \
+    constant int* a_strides [[buffer(4)]], \
+    constant uint& a_offset [[buffer(5)]], \
+    constant int* b_strides [[buffer(6)]], \
+    constant uint& b_offset [[buffer(7)]], \
+    constant int* out_strides [[buffer(8)]], \
+    constant uint& dot_size [[buffer(9)]], \
+    uint id [[thread_position_in_grid]] \
+) { \
+    uint out_idx = id; \
+    uint a_idx = a_offset; \
+    uint b_idx = b_offset; \
+    uint coord; \
+\
+    for (uint i = 0; i < ndim-2; i++) { \
+        /* generate indices of out view from idx of out buffer (i.e. thread id) */ \
+        coord = out_idx / out_strides[i]; \
+        out_idx %= out_strides[i]; \
+        /* use out view idx (coord) to generate a&b buffer indices */ \
+        a_idx += coord * a_strides[i]; \
+        b_idx += coord * b_strides[i]; \
+    } \
+\
+    /* compute the starting indices */ \
+    coord = out_idx / out_strides[ndim-2]; \
+    out_idx %= out_strides[ndim-2]; \
+    a_idx += coord * a_strides[ndim-2]; \
+\
+    coord = out_idx / out_strides[ndim-1]; \
+    out_idx %= out_strides[ndim-1]; \
+    b_idx += coord * b_strides[ndim-1]; \
+\
+    dtype sum = 0; \
+    for (uint i = 0; i < dot_size; i++) { \
+        sum += a[a_idx] * b[b_idx]; \
+        a_idx += a_strides[ndim-1]; \
+        b_idx += b_strides[ndim-2]; \
+    } \
+    out[id] = sum; \
+}
+
 // NOT THE FINAL PRNG IMPLEMENTATION.
 // xorshift is being used as a placeholder function here
 uint xorshift(uint seed, uint id) {
@@ -169,6 +215,9 @@ SPECIALIZE_ALL
 
 #define TEMPLATE(dtype) unary_op(dtype, memcpy_##dtype, =)
 SPECIALIZE_ALL
+
+#define TEMPLATE(dtype) matmul2d(dtype, matmul2d_##dtype)
+SPECIALIZE_NUMERIC
 
 #define TEMPLATE(dtype) random_int(dtype, random_##dtype)
 SPECIALIZE_INT

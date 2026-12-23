@@ -113,7 +113,7 @@ Most errors and warnings are cached in the *error_log* and *warning_log* attribu
 
 |  | Python | C++ | Description
 | --- | --- | --- | --- |
-| log warnings | logw() | logw() | displays warning. If C++ functions are run from Python, warnings are appended to *warning_log* and are displayed after the *run()* call.
+| log warnings | logw() | logw() | displays warning. If C++ fun ctions are run from Python, warnings are appended to *warning_log* and are displayed after the *run()* call.
 | flush warnings | flush() | flush() | display and clear all warnings in *warning_log* |
 | log errors | - | log(), log_metal() | append errors to *error_log*
 | throw errors | throw() | abort() | throw errors. *error_log* is used to route error messages to Python
@@ -121,10 +121,14 @@ Most errors and warnings are cached in the *error_log* and *warning_log* attribu
 # GPU randomization
 Xorshift acts as a placeholder for a future PRNG algorithm.
 
+# Matrix multiplication
+The matmul2d function is implemented through a simple iterative threaded algorithm. I have yet to understand tiled optimization...
+
 # Design references
 
 [Numpy broadcasting](https://numpy.org/devdocs/user/basics.broadcasting.html) \
 [Numpy views](https://numpy.org/devdocs/user/basics.copies.html) \
+[Numpy matmul](https://numpy.org/doc/stable/reference/generated/numpy.matmul.html) \
 [Metal syntax](https://developer.apple.com/documentation/metal/performing-calculations-on-a-gpu) \
 [Xorshift](https://en.wikipedia.org/wiki/Xorshift) \
 [Philox](https://www.thesalmons.org/john/random123/papers/random123sc11.pdf)
