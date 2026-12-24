@@ -11,3 +11,4 @@ python/mtl_oxide.egg-info
 
 docs/journal.md
 tasks.txt
+tests/nn/

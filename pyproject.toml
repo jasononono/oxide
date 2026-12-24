@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mtl-oxide"
-version = "0.3.0"
+version = "0.3.1"
 description = "A multi-dimensional array computing library optimized for the MacOS GPU."
 readme = "README.md"
 requires-python = ">=3.13"
@@ -17,4 +17,4 @@ package-dir = {"" = "python"}
 packages = ["oxide"]
 
 [tool.setuptools.package-data]
-"oxide" = ["*.so"]
+"oxide" = ["*.so", "*.metal"]
