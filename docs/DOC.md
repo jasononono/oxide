@@ -35,6 +35,7 @@ In your "main" file:
 1. include the [oxide.hpp](https://github.com/jasononono/oxide/blob/main/src/include/oxide.hpp) header
 2. create a *run()* function that takes in references for the oxide::Backend& and oxide::Dispatcher& classes.
 3. use the 'OXIDE_MAIN' macro after the function to automatically generate the *int main()* entry function.
+4. in parentheses, input the relative or absolute path to your CMake build/ directory (see below). This is used when oxide tries to import its shader program stored in that build/ directory.
 
 **Example**
 ```cpp
@@ -45,7 +46,7 @@ void run(oxide::Backend& backend,
     // YOUR CODE HERE
 }
 
-OXIDE_MAIN
+OXIDE_MAIN(build)
 ```
 
 [Sample Program](https://github.com/jasononono/oxide/blob/main/docs/sample_cpp.cpp) (C++)

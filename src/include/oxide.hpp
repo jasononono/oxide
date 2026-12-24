@@ -24,9 +24,9 @@ to use the c++ interface of Oxide:
 namespace oxide {
 
 
-    #define OXIDE_MAIN \
+    #define OXIDE_MAIN(library_path) \
     void oxide_main() { \
-        oxide::Backend backend; \
+        oxide::Backend backend(#library_path "/shader.metal"); \
         backend.flush_warnings = true; \
         oxide::Dispatcher dispatcher(backend); \
         run(backend, dispatcher); \

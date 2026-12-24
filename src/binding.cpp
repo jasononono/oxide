@@ -21,7 +21,7 @@ NB_MODULE(core, m) {
     // backend.hpp
     {
         auto c = nb::class_<oxide::Backend>(m, "Backend");
-        c.def(nb::init());
+        c.def(nb::init<std::string>(), nb::arg("shader_path"));
         c.def("flush", &oxide::Backend::flush, nb::arg("display"));
     }
 

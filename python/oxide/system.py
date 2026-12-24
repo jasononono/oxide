@@ -8,9 +8,11 @@ contains module references, cpp backend (core) call mechanics
 from .common import *
 from . import core
 import atexit
+from importlib import resources
 
 
-backend = core.Backend()
+shader_path = resources.files(__package__) / "shader.metal"
+backend = core.Backend(str(shader_path))
 dispatcher = core.Dispatcher(backend)
 
 arithmetic_module = None # reference assigned at runtime to avoid circular import

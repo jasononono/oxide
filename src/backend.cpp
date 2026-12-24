@@ -50,7 +50,7 @@ namespace oxide {
     }
 
 
-    Backend::Backend():
+    Backend::Backend(std::string shader_path):
     mtl_err(nullptr) {
         
         init_metal();
@@ -58,7 +58,7 @@ namespace oxide {
         random.generator =  std::mt19937(random.device());
         random.seed_dist = std::uniform_int_distribution<uint>(0, std::numeric_limits<uint>::max());
 
-        init_shader("src/shader.metal");
+        init_shader(shader_path);
     }
 
     Backend::~Backend() {}

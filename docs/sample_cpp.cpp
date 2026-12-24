@@ -46,4 +46,4 @@ void run(ox::Backend& backend, ox::Dispatcher& dispatcher) {
 
 // the following macro must placed after the run() function.
 // do not define 'int main()' again!
-OXIDE_MAIN
+OXIDE_MAIN(build)

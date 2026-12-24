@@ -101,7 +101,7 @@ namespace oxide {
         public:
             bool flush_warnings = false; // when set to true, use cout to display warnings as soon as they are logged (c++ interface only)
 
-            Backend();
+            Backend(std::string shader_path);
             ~Backend();
             
             void init_metal();
