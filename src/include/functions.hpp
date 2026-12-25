@@ -32,7 +32,7 @@ namespace oxide {
     //      - x = y, or
     //      - y = 1
     template <typename dtype>
-    void ubroadcast(Dispatcher& dispatcher, const TensorView<dtype>& a, const TensorView<dtype>& b, std::vector<iint>& b_strides);
+    void ubroadcast(Dispatcher& dispatcher, const TensorView<dtype>& a, const TensorView<dtype>& b, std::vector<iint>& a_strides, std::vector<iint>& b_strides);
 
     // broadcasting the smaller array to the bigger one (used for matmul):
     // 1. the arrays are aligned to the right

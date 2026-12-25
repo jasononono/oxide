@@ -64,23 +64,26 @@ kernel void name( \
     constant uint& a_offset [[buffer(4)]], \
     constant int* b_strides [[buffer(5)]], \
     constant uint& b_offset [[buffer(6)]], \
+    constant int* out_strides [[buffer(7)]], \
     uint id [[thread_position_in_grid]] \
 ) { \
-    uint a_idx = id; \
+    uint out_idx = id; \
+    uint a_idx = a_offset; \
     uint b_idx = b_offset; \
     uint coord; \
 \
     /* broadcasting ensures that for every indices I = [i_1, i_2, ...] of a, a[I] = a[I] + b[I] */ \
 \
     for (uint i = 0; i < ndim; i++) { \
-        /* convert buffer index (relative to offset) to view indices */ \
-        coord = a_idx / a_strides[i]; \
-        a_idx %= a_strides[i]; \
-        /* view indices to buffer index of b */ \
+        /* generate indices using the shape of a expressed as strides (i.e. out_strides) */ \
+        coord = out_idx / out_strides[i]; \
+        out_idx %= out_strides[i]; \
+        /* use out view idx (coord) to generate a&b buffer indices */ \
+        a_idx += coord * a_strides[i]; \
         b_idx += coord * b_strides[i]; \
     } \
 \
-    a[id + a_offset] op b[b_idx]; \
+    a[a_idx] op b[b_idx]; \
 }
 
 #define matmul2d(dtype, name) \

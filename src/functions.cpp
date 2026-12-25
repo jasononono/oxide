@@ -62,7 +62,7 @@ namespace oxide {
     #include "specialize/all.h"
 
     template <typename dtype>
-    void ubroadcast(Dispatcher& dispatcher, const TensorView<dtype>& a, const TensorView<dtype>& b, std::vector<iint>& b_strides) {
+    void ubroadcast(Dispatcher& dispatcher, const TensorView<dtype>& a, const TensorView<dtype>& b, std::vector<iint>& a_strides, std::vector<iint>& b_strides) {
         if (a.get_backend() != b.get_backend() || a.get_backend() != dispatcher.get_backend()) {
             dispatcher.get_backend()->log("backend mismatch");
             dispatcher.get_backend()->abort();
@@ -76,7 +76,7 @@ namespace oxide {
 
         uint idx, b_idx;
 
-        for (iint i = 0; i < a.get_ndim(); i++) {
+        for (uint i = 0; i < a.get_ndim(); i++) {
             idx = a.get_ndim() - i - 1; // axis index of a
             b_idx = b.get_ndim() - i - 1; // axis index of b
 
@@ -90,9 +90,15 @@ namespace oxide {
                 dispatcher.get_backend()->log("tensors cannot be broadcasted");
                 dispatcher.get_backend()->abort();
             }
+
+            if (i > 0) {
+                a_strides[idx] = a.get_shape()[idx+1] * a_strides[idx+1];
+            } else {
+                a_strides[idx] = 1;
+            }
         }
     }
-    #define TEMPLATE(dtype) template void ubroadcast(Dispatcher& dispatcher, const TensorView<dtype>& a, const TensorView<dtype>& b, std::vector<iint>& b_strides);
+    #define TEMPLATE(dtype) template void ubroadcast(Dispatcher& dispatcher, const TensorView<dtype>& a, const TensorView<dtype>& b, std::vector<iint>& a_strides, std::vector<iint>& b_strides);
     #include "specialize/all.h"
 
     template <typename dtype>
@@ -194,11 +200,11 @@ namespace oxide {
     #define TEMPLATE(op, null) template <typename dtype> \
     TensorView<dtype>& u##op(Dispatcher& dispatcher, TensorView<dtype>& a, const TensorView<dtype>& b) { \
         uint ndim = a.get_ndim(); \
-        std::vector<iint> b_strides(ndim); \
+        std::vector<iint> a_strides(ndim), b_strides(ndim); \
         uint size = a.get_size(); \
-        ubroadcast<dtype>(dispatcher, a, b, b_strides); \
+        ubroadcast<dtype>(dispatcher, a, b, a_strides, b_strides); \
         \
-        dispatcher.unary_operation(with_type<dtype>("u" #op), size, a.get_base()->get_buffer(), b.get_base()->get_buffer(), ndim, a.get_strides(), a.get_offset(), b_strides, b.get_offset()); \
+        dispatcher.unary_operation(with_type<dtype>("u" #op), size, a.get_base()->get_buffer(), b.get_base()->get_buffer(), ndim, a.get_strides(), a.get_offset(), b_strides, b.get_offset(), a_strides); \
         return a; \
     }
     TEMPLATE2D(null)
@@ -244,11 +250,11 @@ namespace oxide {
     template <typename dtype>
     TensorView<dtype>& set_view(Dispatcher& dispatcher, TensorView<dtype>& a, const TensorView<dtype>& b) {
         uint ndim = a.get_ndim();
-        std::vector<iint> b_strides(ndim);
+        std::vector<iint> a_strides(ndim), b_strides(ndim);
         uint size = a.get_size();
-        ubroadcast<dtype>(dispatcher, a, b, b_strides);
+        ubroadcast<dtype>(dispatcher, a, b, a_strides, b_strides);
         
-        dispatcher.unary_operation(with_type<dtype>("memcpy"), size, a.get_base()->get_buffer(), b.get_base()->get_buffer(), ndim, a.get_strides(), a.get_offset(), b_strides, b.get_offset());
+        dispatcher.unary_operation(with_type<dtype>("memcpy"), size, a.get_base()->get_buffer(), b.get_base()->get_buffer(), ndim, a.get_strides(), a.get_offset(), b_strides, b.get_offset(), a_strides);
         return a;
     }
     #define TEMPLATE(dtype) template TensorView<dtype>& set_view(Dispatcher& dispatcher, TensorView<dtype>& a, const TensorView<dtype>& b);

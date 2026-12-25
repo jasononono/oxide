@@ -59,7 +59,7 @@ namespace oxide {
         cmd->release();
     }
 
-    void Dispatcher::unary_operation(const std::string& function, uint size, MTL::Buffer* a, MTL::Buffer* b, uint ndim, const std::vector<iint>& a_strides, uint a_offset, const std::vector<iint>& b_strides, uint b_offset) {
+    void Dispatcher::unary_operation(const std::string& function, uint size, MTL::Buffer* a, MTL::Buffer* b, uint ndim, const std::vector<iint>& a_strides, uint a_offset, const std::vector<iint>& b_strides, uint b_offset, const std::vector<iint>& out_strides) {
         MTL::CommandBuffer* cmd = backend->new_cmd_buffer();
         MTL::ComputeCommandEncoder* encoder = cmd->computeCommandEncoder();
         if (!encoder) {
@@ -75,6 +75,7 @@ namespace oxide {
         encoder->setBytes(&a_offset, sizeof(uint), 4);
         encoder->setBytes(b_strides.data(), b_strides.size() * sizeof(uint), 5);
         encoder->setBytes(&b_offset, sizeof(uint), 6);
+        encoder->setBytes(out_strides.data(), out_strides.size() * sizeof(uint), 7);
 
         size -= a_offset;
         if (max_threads > size) {max_threads = size;}
