@@ -14,7 +14,7 @@ from .tensorclass import *
 # copy the contents of a view to another using the gpu
 def set_view(view, value):
     dtype, (view, value) = util.check_tensors(view, value, cast_consts = True)
-    system.run(with_type(dtype, "set_view"), system.dispatcher, view.ctensor, value.ctensor)    
+    system.run(with_type(dtype, "set_view"), system.dispatcher, view.ctensor, value.ctensor)
 
 # generate float32 tensor randomly filled with elements from range [0, 1)
 def rand(shape):

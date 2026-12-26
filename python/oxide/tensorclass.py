@@ -43,7 +43,12 @@ class Tensor:
         else:
             system.throw(f"tensor cannot be indexed with '{type(key).__name__}'")
 
-        system.viewdata_module.set_view(Tensor(self.ctensor.get_subtensor(key)), value)
+        subtensor = Tensor(self.ctensor.get_subtensor(key))
+        if subtensor.constant():
+            util.check_args(self.dtype, value)
+            subtensor.ctensor.set_element([], value)
+        else:
+            system.viewdata_module.set_view(subtensor, value)
 
     def __getattr__(self, key):
         if key == "ndim":
@@ -99,6 +104,9 @@ class Tensor:
 
     def __matmul__(self, other):
         return system.arithmetic_module.matmul2d(self, other)
+
+    def constant(self):
+        return self.ctensor.constant()
 
     def value(self):
         return self.ctensor.value()

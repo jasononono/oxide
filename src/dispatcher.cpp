@@ -40,11 +40,11 @@ namespace oxide {
         encoder->setBuffer(b, 0, 1);
         encoder->setBuffer(out, 0, 2);
         encoder->setBytes(&ndim, sizeof(uint), 3);
-        encoder->setBytes(a_strides.data(), a_strides.size() * sizeof(uint), 4);
+        encoder->setBytes(a_strides.data(), a_strides.size() * sizeof(iint), 4);
         encoder->setBytes(&a_offset, sizeof(uint), 5);
-        encoder->setBytes(b_strides.data(), b_strides.size() * sizeof(uint), 6);
+        encoder->setBytes(b_strides.data(), b_strides.size() * sizeof(iint), 6);
         encoder->setBytes(&b_offset, sizeof(uint), 7);
-        encoder->setBytes(out_strides.data(), out_strides.size() * sizeof(uint), 8);
+        encoder->setBytes(out_strides.data(), out_strides.size() * sizeof(iint), 8);
 
         if (max_threads > size) {max_threads = size;}
         MTL::Size threads(max_threads, 1, 1);
@@ -71,13 +71,12 @@ namespace oxide {
         encoder->setBuffer(a, 0, 0);
         encoder->setBuffer(b, 0, 1);
         encoder->setBytes(&ndim, sizeof(uint), 2);
-        encoder->setBytes(a_strides.data(), a_strides.size() * sizeof(uint), 3);
+        encoder->setBytes(a_strides.data(), a_strides.size() * sizeof(iint), 3);
         encoder->setBytes(&a_offset, sizeof(uint), 4);
-        encoder->setBytes(b_strides.data(), b_strides.size() * sizeof(uint), 5);
+        encoder->setBytes(b_strides.data(), b_strides.size() * sizeof(iint), 5);
         encoder->setBytes(&b_offset, sizeof(uint), 6);
-        encoder->setBytes(out_strides.data(), out_strides.size() * sizeof(uint), 7);
+        encoder->setBytes(out_strides.data(), out_strides.size() * sizeof(iint), 7);
 
-        size -= a_offset;
         if (max_threads > size) {max_threads = size;}
         MTL::Size threads(max_threads, 1, 1);
         MTL::Size grid_size = MTL::Size(size, 1, 1);
@@ -104,11 +103,11 @@ namespace oxide {
         encoder->setBuffer(b, 0, 1);
         encoder->setBuffer(out, 0, 2);
         encoder->setBytes(&ndim, sizeof(uint), 3);
-        encoder->setBytes(a_strides.data(), a_strides.size() * sizeof(uint), 4);
+        encoder->setBytes(a_strides.data(), a_strides.size() * sizeof(iint), 4);
         encoder->setBytes(&a_offset, sizeof(uint), 5);
-        encoder->setBytes(b_strides.data(), b_strides.size() * sizeof(uint), 6);
+        encoder->setBytes(b_strides.data(), b_strides.size() * sizeof(iint), 6);
         encoder->setBytes(&b_offset, sizeof(uint), 7);
-        encoder->setBytes(out_strides.data(), out_strides.size() * sizeof(uint), 8);
+        encoder->setBytes(out_strides.data(), out_strides.size() * sizeof(iint), 8);
         encoder->setBytes(&dot_size, sizeof(uint), 9);
 
         if (max_threads > size) {max_threads = size;}

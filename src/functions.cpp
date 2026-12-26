@@ -253,7 +253,7 @@ namespace oxide {
         std::vector<iint> a_strides(ndim), b_strides(ndim);
         uint size = a.get_size();
         ubroadcast<dtype>(dispatcher, a, b, a_strides, b_strides);
-        
+
         dispatcher.unary_operation(with_type<dtype>("memcpy"), size, a.get_base()->get_buffer(), b.get_base()->get_buffer(), ndim, a.get_strides(), a.get_offset(), b_strides, b.get_offset(), a_strides);
         return a;
     }
