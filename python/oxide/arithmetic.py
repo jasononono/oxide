@@ -49,6 +49,29 @@ def udiv(a, b):
     return Tensor(system.run(with_type(dtype, "udiv"), system.dispatcher, a.ctensor, b.ctensor))
 
 
+# misc functions
+
+def ln(a):
+    dtype, (a,) = util.check_tensors(a, cast_consts = True)
+    return Tensor(system.run(with_type(dtype, "ln"), system.dispatcher, a.ctensor))
+
+def exp(a):
+    dtype, (a,) = util.check_tensors(a, cast_consts = True)
+    return Tensor(system.run(with_type(dtype, "exp"), system.dispatcher, a.ctensor))
+
+def maximum(a, b):
+    dtype, (a, b) = util.check_tensors(a, b, cast_consts = True)
+    return Tensor(system.run(with_type(dtype, "maximum"), system.dispatcher, a.ctensor, b.ctensor))
+
+def minimum(a, b):
+    dtype, (a, b) = util.check_tensors(a, b, cast_consts = True)
+    return Tensor(system.run(with_type(dtype, "minimum"), system.dispatcher, a.ctensor, b.ctensor))
+
+def step(a, b):
+    dtype, (a, b) = util.check_tensors(a, b, cast_consts = True)
+    return Tensor(system.run(with_type(dtype, "step"), system.dispatcher, a.ctensor, b.ctensor))
+
+
 # matrix multiplication
 
 def matmul2d(a, b):

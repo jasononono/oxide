@@ -64,6 +64,23 @@ namespace oxide {
 
     #undef TEMPLATE
 
+
+    template <typename dtype>
+    TensorView<dtype> ln(Dispatcher& dispatcher, const TensorView<dtype>& a); // compute ln(x) for every element x
+
+    template <typename dtype>
+    TensorView<dtype> exp(Dispatcher& dispatcher, const TensorView<dtype>& a); // compute e^x for every element x
+
+    template <typename dtype>
+    TensorView<dtype> maximum(Dispatcher& dispatcher, const TensorView<dtype>& a, TensorView<dtype>& b); // returns a new tensor with out[i] = max(a[i], b[i]) for all indices
+
+    template <typename dtype>
+    TensorView<dtype> minimum(Dispatcher& dispatcher, const TensorView<dtype>& a, TensorView<dtype>& b); // returns a new tensor with out[i] = min(a[i], b[i]) for all indices
+
+    template <typename dtype>
+    TensorView<dtype> step(Dispatcher& dispatcher, const TensorView<dtype>& a, TensorView<dtype>& b); // returns a new tensor with out[i] = 1 if a[i] > b[i], otherwise 0 (for all indices)
+
+
     template <typename dtype>
     TensorView<dtype> matmul2d(Dispatcher& dispatcher, const TensorView<dtype>& a, const TensorView<dtype>& b); // 2d matrix multiplication
 

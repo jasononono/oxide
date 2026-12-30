@@ -6,23 +6,13 @@ namespace ox = oxide;
 
 void run(ox::Backend& backend, ox::Dispatcher& dispatcher) {
 
-    auto a = ox::ones<ox::int32>(backend, {10, 4});
-    auto b = ox::ones<ox::int32>(backend, {4, 1});
-    a = ox::transpose<ox::int32>(a, {1, 0});
-    std::cout << a.get_string() << std::endl;
-    a = ox::reshape<ox::int32>(dispatcher, a, {4, 10}, ox::FORCED);
+    auto a = ox::random<ox::float32>(dispatcher, {4, 4}, 1, 10);
+    auto b = ox::random<ox::float32>(dispatcher, {}, 1, 10);
 
-    // std::cout << a.contiguous() << std::endl;
-    // for (int i : a.get_shape()) {
-    //     std::cout << i << " ";
-    // } std::cout << '\n';
-    // for (int i : a.get_strides()) {
-    //     std::cout << i << " ";
-    // } std::cout << '\n';
-
-    std::cout << ox::sub<ox::int32>(dispatcher, a, b).get_string() << std::endl;
-    ox::usub<ox::int32>(dispatcher, a, b);
     std::cout << a.get_string() << std::endl;
+    std::cout << b.get_string() << std::endl;
+
+    std::cout << ox::step<ox::float32>(dispatcher, a, b).get_string() << std::endl;
 }
 
 

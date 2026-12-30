@@ -54,6 +54,17 @@ NB_MODULE(core, m) {
         #undef TEMPLATE2D
         #undef SPEC2D
 
+        #define TEMPLATE(dtype) m.def("ln_" #dtype, &oxide::ln<oxide::dtype>, nb::arg("dispatcher"), nb::arg("a"));
+        #include "specialize/numfloat.h"
+        #define TEMPLATE(dtype) m.def("exp_" #dtype, &oxide::exp<oxide::dtype>, nb::arg("dispatcher"), nb::arg("a"));
+        #include "specialize/numfloat.h"
+        #define TEMPLATE(dtype) m.def("maximum_" #dtype, &oxide::maximum<oxide::dtype>, nb::arg("dispatcher"), nb::arg("a"), nb::arg("b"));
+        #include "specialize/numeric.h"
+        #define TEMPLATE(dtype) m.def("minimum_" #dtype, &oxide::minimum<oxide::dtype>, nb::arg("dispatcher"), nb::arg("a"), nb::arg("b"));
+        #include "specialize/numeric.h"
+        #define TEMPLATE(dtype) m.def("step_" #dtype, &oxide::step<oxide::dtype>, nb::arg("dispatcher"), nb::arg("a"), nb::arg("b"));
+        #include "specialize/numeric.h"
+
         #define TEMPLATE(dtype) m.def("matmul2d_" #dtype, &oxide::matmul2d<oxide::dtype>, nb::arg("dispatcher"), nb::arg("a"), nb::arg("b"));
         #include "specialize/numeric.h"
 

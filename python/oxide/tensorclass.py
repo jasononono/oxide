@@ -44,7 +44,7 @@ class Tensor:
             system.throw(f"tensor cannot be indexed with '{type(key).__name__}'")
 
         subtensor = Tensor(self.ctensor.get_subtensor(key))
-        if subtensor.constant():
+        if subtensor.constant:
             util.check_args(self.dtype, value)
             subtensor.ctensor.set_element([], value)
         else:
@@ -65,6 +65,8 @@ class Tensor:
             return self.dtype
         if key == "contiguous":
             return self.ctensor.contiguous()
+        if key == "constant":
+            return self.ctensor.constant()
         
         system.throw(f"tensor attribute '{key}' does not exist")
         
@@ -104,9 +106,6 @@ class Tensor:
 
     def __matmul__(self, other):
         return system.arithmetic_module.matmul2d(self, other)
-
-    def constant(self):
-        return self.ctensor.constant()
 
     def value(self):
         return self.ctensor.value()

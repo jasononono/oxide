@@ -157,6 +157,9 @@ Data type of the tensor's elements
 ### Tensor.contiguous
 Whether the tensor's elements are stored in order in its memory chunk
 
+### Tensor.constant
+Whether the tensor is 0d (constant) 
+
 ### Tensor.value()
 Gets the base value of a 0d (constant) tensor
 
@@ -177,6 +180,36 @@ oxide.uadd(a, b)
 a += b # alternative syntax
 ```
 Similarly, subtraction (usub), multiplication (umul), and division (udiv) all work the same.
+
+### ln(a)
+Computes the natural log of every element in the tensor.
+```py
+out = oxide.ln(a)
+```
+
+### exp(a)
+Computes e^x for every element x in the tensor.
+```py
+out = oxide.exp(a)
+```
+
+### maximum(a, b)
+Returns a new tensor with the maximum element taken from both tensors for every index.
+```py
+out = oxide.maximum(a, b)
+```
+
+### minimum(a, b)
+Returns a new tensor with the minimum element taken from both tensors for every index.
+```py
+out = oxide.minimum(a, b)
+```
+
+### step(a, b)
+Returns a new tensor filled with 0s and 1s indicating whether a[i] > b[i] for every index i.
+```py
+out = oxide.step(a, b)
+```
 
 ### matmul2d(a, b)
 Performs 2-dimensional matrix multiplication on the two tensors, i.e. [..., a, b] @ [..., b, c] = [..., a, c].

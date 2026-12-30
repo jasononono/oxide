@@ -215,6 +215,78 @@ namespace oxide {
     #undef TEMPLATE
     #undef SPEC2D
 
+
+    template <typename dtype>
+    TensorView<dtype> ln(Dispatcher& dispatcher, const TensorView<dtype>& a) {
+        TensorData<dtype>* out = new TensorData<dtype>(*dispatcher.get_backend(), a.get_size(), 0);
+        TensorView<dtype> view(*dispatcher.get_backend(), a.get_shape(), out);
+
+        dispatcher.binary_function(with_type<dtype>("ln"), view.get_size(), a.get_base()->get_buffer(), out->get_buffer(), view.get_ndim(), a.get_strides(), a.get_offset(), view.get_strides());
+        return view;
+    }
+    #define TEMPLATE(dtype) template TensorView<dtype> ln(Dispatcher& dispatcher, const TensorView<dtype>& a);
+    #include "specialize/numfloat.h"
+
+    template <typename dtype>
+    TensorView<dtype> exp(Dispatcher& dispatcher, const TensorView<dtype>& a) {
+        TensorData<dtype>* out = new TensorData<dtype>(*dispatcher.get_backend(), a.get_size(), 0);
+        TensorView<dtype> view(*dispatcher.get_backend(), a.get_shape(), out);
+
+        dispatcher.binary_function(with_type<dtype>("exp"), view.get_size(), a.get_base()->get_buffer(), out->get_buffer(), view.get_ndim(), a.get_strides(), a.get_offset(), view.get_strides());
+        return view;
+    }
+    #define TEMPLATE(dtype) template TensorView<dtype> exp(Dispatcher& dispatcher, const TensorView<dtype>& a);
+    #include "specialize/numfloat.h"
+
+    template <typename dtype>
+    TensorView<dtype> maximum(Dispatcher& dispatcher, const TensorView<dtype>& a, TensorView<dtype>& b) {
+        uint ndim = std::max(a.get_ndim(), b.get_ndim());
+        std::vector<uint> out_shape(ndim);
+        std::vector<iint> a_strides(ndim), b_strides(ndim);
+        uint size = broadcast<dtype>(dispatcher, a, b, ndim, out_shape, a_strides, b_strides);
+
+        TensorData<dtype>* out = new TensorData<dtype>(*dispatcher.get_backend(), a.get_size(), 0);
+        TensorView<dtype> view(*dispatcher.get_backend(), a.get_shape(), out);
+
+        dispatcher.binary_operation(with_type<dtype>("maximum"), view.get_size(), a.get_base()->get_buffer(), b.get_base()->get_buffer(), out->get_buffer(), ndim, a_strides, a.get_offset(), b_strides, b.get_offset(), view.get_strides());
+        return view;
+    }
+    #define TEMPLATE(dtype) template TensorView<dtype> maximum(Dispatcher& dispatcher, const TensorView<dtype>& a, TensorView<dtype>& b);
+    #include "specialize/numeric.h"
+
+    template <typename dtype>
+    TensorView<dtype> minimum(Dispatcher& dispatcher, const TensorView<dtype>& a, TensorView<dtype>& b) {
+        uint ndim = std::max(a.get_ndim(), b.get_ndim());
+        std::vector<uint> out_shape(ndim);
+        std::vector<iint> a_strides(ndim), b_strides(ndim);
+        uint size = broadcast<dtype>(dispatcher, a, b, ndim, out_shape, a_strides, b_strides);
+
+        TensorData<dtype>* out = new TensorData<dtype>(*dispatcher.get_backend(), a.get_size(), 0);
+        TensorView<dtype> view(*dispatcher.get_backend(), a.get_shape(), out);
+
+        dispatcher.binary_operation(with_type<dtype>("minimum"), view.get_size(), a.get_base()->get_buffer(), b.get_base()->get_buffer(), out->get_buffer(), ndim, a_strides, a.get_offset(), b_strides, b.get_offset(), view.get_strides());
+        return view;
+    }
+    #define TEMPLATE(dtype) template TensorView<dtype> minimum(Dispatcher& dispatcher, const TensorView<dtype>& a, TensorView<dtype>& b);
+    #include "specialize/numeric.h"
+
+    template <typename dtype>
+    TensorView<dtype> step(Dispatcher& dispatcher, const TensorView<dtype>& a, TensorView<dtype>& b) {
+        uint ndim = std::max(a.get_ndim(), b.get_ndim());
+        std::vector<uint> out_shape(ndim);
+        std::vector<iint> a_strides(ndim), b_strides(ndim);
+        uint size = broadcast<dtype>(dispatcher, a, b, ndim, out_shape, a_strides, b_strides);
+
+        TensorData<dtype>* out = new TensorData<dtype>(*dispatcher.get_backend(), a.get_size(), 0);
+        TensorView<dtype> view(*dispatcher.get_backend(), a.get_shape(), out);
+
+        dispatcher.binary_operation(with_type<dtype>("step"), view.get_size(), a.get_base()->get_buffer(), b.get_base()->get_buffer(), out->get_buffer(), ndim, a_strides, a.get_offset(), b_strides, b.get_offset(), view.get_strides());
+        return view;
+    }
+    #define TEMPLATE(dtype) template TensorView<dtype> step(Dispatcher& dispatcher, const TensorView<dtype>& a, TensorView<dtype>& b);
+    #include "specialize/numeric.h"
+
+
     template <typename dtype>
     TensorView<dtype> matmul2d(Dispatcher& dispatcher, const TensorView<dtype>& a, const TensorView<dtype>& b) {
         uint ndim = std::max(a.get_ndim(), b.get_ndim());

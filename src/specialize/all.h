@@ -1,4 +1,4 @@
-// this pattern is pasted underneath functions that need  specialization
+// this pattern is pasted underneath functions that need specialization
 
 
 #ifdef SPEC2D

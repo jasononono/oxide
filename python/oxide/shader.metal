@@ -6,6 +6,7 @@ L0 shaders
 
 
 #include <metal_stdlib>
+#include <metal_math>
 using namespace metal;
 
 
@@ -22,8 +23,9 @@ typedef float float32;
 
 
 // functions
+// out_strides is used in the arithmetic functions to infer the tensor's shape
 
-#define binary_op(dtype, name, op) \
+#define binary_op(dtype, name, expression) \
 kernel void name( \
     const device dtype* a [[buffer(0)]], \
     const device dtype* b [[buffer(1)]], \
@@ -52,10 +54,12 @@ kernel void name( \
         b_idx += coord * b_strides[i]; \
     } \
 \
-    out[id] = a[a_idx] op b[b_idx]; \
+    dtype x = a[a_idx]; \
+    dtype y = b[b_idx]; \
+    out[id] = expression; \
 }
 
-#define unary_op(dtype, name, op) \
+#define unary_op(dtype, name, expression) \
 kernel void name( \
     device dtype* a [[buffer(0)]], \
     const device dtype* b [[buffer(1)]], \
@@ -83,7 +87,35 @@ kernel void name( \
         b_idx += coord * b_strides[i]; \
     } \
 \
-    a[a_idx] op b[b_idx]; \
+    dtype x = a[a_idx]; \
+    dtype y = b[b_idx]; \
+    a[a_idx] = expression; \
+}
+
+#define binary_f(dtype, name, expression) \
+kernel void name( \
+    const device dtype* a [[buffer(0)]], \
+    device dtype* out [[buffer(1)]], \
+    constant uint& ndim [[buffer(2)]], \
+    constant int* a_strides [[buffer(3)]], \
+    constant uint& a_offset [[buffer(4)]], \
+    constant int* out_strides [[buffer(5)]], \
+    uint id [[thread_position_in_grid]] \
+) { \
+    uint out_idx = id; \
+    uint a_idx = a_offset; \
+    uint coord; \
+\
+    for (uint i = 0; i < ndim; i++) { \
+        /* generate indices using the shape of a expressed as strides (i.e. out_strides) */ \
+        coord = out_idx / out_strides[i]; \
+        out_idx %= out_strides[i]; \
+        /* use out view idx (coord) to generate buffer indices */ \
+        a_idx += coord * a_strides[i]; \
+    } \
+\
+    dtype x = a[a_idx]; \
+    out[id] = expression; \
 }
 
 #define matmul2d(dtype, name) \
@@ -131,6 +163,7 @@ kernel void name( \
     } \
     out[id] = sum; \
 }
+
 
 // NOT THE FINAL PRNG IMPLEMENTATION.
 // xorshift is being used as a placeholder function here
@@ -193,42 +226,53 @@ TEMPLATE(float32)
 #define SPECIALIZE_INT \
 TEMPLATE(int32)
 
-#define SPECIALIZE_FLOAT \
+#define SPECIALIZE_NUMFLOAT \
 TEMPLATE(float32)
 
 // apply functions
 
-#define TEMPLATE(dtype) binary_op(dtype, add_##dtype, +)
-SPECIALIZE_ALL
-#define TEMPLATE(dtype) binary_op(dtype, sub_##dtype, -)
-SPECIALIZE_ALL
-#define TEMPLATE(dtype) binary_op(dtype, mul_##dtype, *)
-SPECIALIZE_ALL
-#define TEMPLATE(dtype) binary_op(dtype, div_##dtype, /)
-SPECIALIZE_ALL
+#define TEMPLATE(dtype) binary_op(dtype, add_##dtype, x+y)
+SPECIALIZE_NUMERIC
+#define TEMPLATE(dtype) binary_op(dtype, sub_##dtype, x-y)
+SPECIALIZE_NUMERIC
+#define TEMPLATE(dtype) binary_op(dtype, mul_##dtype, x*y)
+SPECIALIZE_NUMERIC
+#define TEMPLATE(dtype) binary_op(dtype, div_##dtype, x/y)
+SPECIALIZE_NUMERIC
 
-#define TEMPLATE(dtype) unary_op(dtype, uadd_##dtype, +=)
-SPECIALIZE_ALL
-#define TEMPLATE(dtype) unary_op(dtype, usub_##dtype, -=)
-SPECIALIZE_ALL
-#define TEMPLATE(dtype) unary_op(dtype, umul_##dtype, *=)
-SPECIALIZE_ALL
-#define TEMPLATE(dtype) unary_op(dtype, udiv_##dtype, /=)
-SPECIALIZE_ALL
+#define TEMPLATE(dtype) unary_op(dtype, uadd_##dtype, x+y)
+SPECIALIZE_NUMERIC
+#define TEMPLATE(dtype) unary_op(dtype, usub_##dtype, x-y)
+SPECIALIZE_NUMERIC
+#define TEMPLATE(dtype) unary_op(dtype, umul_##dtype, x*y)
+SPECIALIZE_NUMERIC
+#define TEMPLATE(dtype) unary_op(dtype, udiv_##dtype, x/y)
+SPECIALIZE_NUMERIC
 
-#define TEMPLATE(dtype) unary_op(dtype, memcpy_##dtype, =)
+#define TEMPLATE(dtype) unary_op(dtype, memcpy_##dtype, y)
 SPECIALIZE_ALL
 
 #define TEMPLATE(dtype) matmul2d(dtype, matmul2d_##dtype)
 SPECIALIZE_NUMERIC
 
+#define TEMPLATE(dtype) binary_f(dtype, ln_##dtype, log(x))
+SPECIALIZE_NUMFLOAT
+#define TEMPLATE(dtype) binary_f(dtype, exp_##dtype, exp(x))
+SPECIALIZE_NUMFLOAT
+#define TEMPLATE(dtype) binary_op(dtype, maximum_##dtype, max(x, y))
+SPECIALIZE_NUMERIC
+#define TEMPLATE(dtype) binary_op(dtype, minimum_##dtype, min(x, y))
+SPECIALIZE_NUMERIC
+#define TEMPLATE(dtype) binary_op(dtype, step_##dtype, x > y ? 1 : 0)
+SPECIALIZE_NUMERIC
+
 #define TEMPLATE(dtype) random_int(dtype, random_##dtype)
 SPECIALIZE_INT
 #define TEMPLATE(dtype) random_float(dtype, random_##dtype)
-SPECIALIZE_FLOAT
+SPECIALIZE_NUMFLOAT
 
 #undef SPECIALIZE_ALL
 #undef SPECIALIZE_NUMERIC
 #undef SPECIALIZE_INT
-#undef SPECIALIZE_FLOAT
+#undef SPECIALIZE_NUMFLOAT
 #undef TEMPLATE

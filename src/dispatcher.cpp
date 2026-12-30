@@ -90,6 +90,35 @@ namespace oxide {
         cmd->release();
     }
 
+    void Dispatcher::binary_function(const std::string& function, uint size, MTL::Buffer* a, MTL::Buffer* out, uint ndim, const std::vector<iint> a_strides, uint a_offset, const std::vector<iint>& out_strides) {
+        MTL::CommandBuffer* cmd = backend->new_cmd_buffer();
+        MTL::ComputeCommandEncoder* encoder = cmd->computeCommandEncoder();
+        if (!encoder) {
+            backend->log("failed to initialize command encoder.");
+            backend->abort();
+        }
+
+        NS::UInteger max_threads = backend->set_cps(encoder, function);
+        encoder->setBuffer(a, 0, 0);
+        encoder->setBuffer(out, 0, 1);
+        encoder->setBytes(&ndim, sizeof(uint), 2);
+        encoder->setBytes(a_strides.data(), a_strides.size() * sizeof(iint), 3);
+        encoder->setBytes(&a_offset, sizeof(uint), 4);
+        encoder->setBytes(out_strides.data(), out_strides.size() * sizeof(iint), 5);
+
+        if (max_threads > size) {max_threads = size;}
+        MTL::Size threads(max_threads, 1, 1);
+        MTL::Size grid_size = MTL::Size(size, 1, 1);
+
+        encoder->dispatchThreads(grid_size, threads);
+        encoder->endEncoding();
+        cmd->commit();
+        cmd->waitUntilCompleted();
+
+        encoder->release();
+        cmd->release();
+    }
+
     void Dispatcher::matmul2d(const std::string& function, uint size, MTL::Buffer* a, MTL::Buffer* b, MTL::Buffer* out, uint ndim, const std::vector<iint>& a_strides, uint a_offset, const std::vector<iint>& b_strides, uint b_offset, const std::vector<iint>& out_strides, uint dot_size) {
         MTL::CommandBuffer* cmd = backend->new_cmd_buffer();
         MTL::ComputeCommandEncoder* encoder = cmd->computeCommandEncoder();
